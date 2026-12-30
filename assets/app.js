@@ -88,7 +88,7 @@
         `</div>` +
         `<div class="badges">${it.toolList.map((t) => `<span class="badge ${esc(t)}">${esc(TOOL_LABEL[t] || t)}</span>`).join("")}</div>` +
         (fn.length ? `<div class="fn">${fn.map((f) => `<span>${esc(f)}</span>`).join("")}</div>` : "") +
-        `<button type="button" class="card-cta" data-service="${esc(it.model)}">
+        `<button type="button" class="card-cta" data-service="${esc(it.model)}" data-brand="${esc(it.brand)}" data-code="${esc(it.model_number)}" data-chipset="${esc(it.chipset)}">
            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 3.5 2.8 10.9c-.9.4-.9 1.6 0 1.9l4.6 1.5 1.8 5.6c.2.7 1.1.9 1.6.4l2.5-2.5 4.7 3.5c.6.4 1.4.1 1.6-.6l3.4-16c.2-1-.6-1.8-1.5-1.2Z"/></svg>
            سرویس با تکنسین
          </button>`;
@@ -126,11 +126,17 @@
     search();
   });
 
-  // model card → Telegram DM with the technician, model name on the clipboard
+  // model card → Telegram DM with the technician, message pre-filled with brand + model + code
   document.addEventListener("click", (e) => {
     const b = e.target.closest("[data-service]");
     if (!b || !window.FRPLAB) return;
-    window.FRPLAB.talkTelegram("سلام، این مدل رو می‌خوام سرویس کنم: " + b.dataset.service);
+    const d = b.dataset;
+    let msg = "سلام، برای این گوشی سرویس می‌خوام:\n";
+    msg += "مدل: " + d.service;
+    if (d.brand) msg += " (" + d.brand + ")";
+    if (d.code) msg += " — کد مدل: " + d.code;
+    if (d.chipset) msg += "، تراشه: " + d.chipset;
+    window.FRPLAB.talkTelegram(msg);
   });
 
   search();

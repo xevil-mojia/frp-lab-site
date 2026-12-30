@@ -30,10 +30,18 @@
     return Promise.resolve();
   }
 
-  // Open Telegram DM with the technician, putting the text on the clipboard first so it can be pasted.
+  // Open Telegram with the message pre-filled in the input field (user just presses send).
+  // Uses t.me/share/url so both mobile app and desktop show the text ready; clipboard copy is a fallback.
   function talkTelegram(text) {
-    if (text) { copyText(text); toast("پیام کپی شد، توی تلگرام بفرست"); }
-    window.location.href = "tg://user?id=" + TG_ID;
+    if (text) {
+      copyText(text);
+      const url = encodeURIComponent(window.location.origin + window.location.pathname);
+      const msg = encodeURIComponent(text);
+      toast("پیام آماده‌ست، فقط بفرست");
+      setTimeout(() => { window.location.href = "https://t.me/share/url?url=" + url + "&text=" + msg; }, 250);
+    } else {
+      window.location.href = "tg://user?id=" + TG_ID;
+    }
   }
   window.FRPLAB = { TG_ID, faNum, money, esc, toast, copyText, talkTelegram };
 
