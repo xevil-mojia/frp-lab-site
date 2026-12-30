@@ -30,18 +30,23 @@
     return Promise.resolve();
   }
 
-  // Open Telegram with the message pre-filled in the input field (user just presses send).
-  // Uses t.me/share/url so both mobile app and desktop show the text ready; clipboard copy is a fallback.
-  function talkTelegram(text) {
-    if (text) {
-      copyText(text);
-      const url = encodeURIComponent(window.location.origin + window.location.pathname);
-      const msg = encodeURIComponent(text);
-      toast("پیام آماده‌ست، فقط بفرست");
-      setTimeout(() => { window.location.href = "https://t.me/share/url?url=" + url + "&text=" + msg; }, 250);
-    } else {
-      window.location.href = "tg://user?id=" + TG_ID;
+  // Open Telegram with the message pre-filled when possible.
+  // 1) With a username: t.me/<username>?text= opens the DM directly with the text in the input box.
+  // 2) Without a username: tg://user?id= opens the DM directly; text goes to the clipboard to paste.
+  function tgLink(text) {
+    const u = (window.FRPLAB_CFG && window.FRPLAB_CFG.telegram_username) || "";
+    if (u) {
+      const msg = encodeURIComponent(text || "");
+      return "https://t.me/" + encodeURIComponent(u.replace(/^@/, "")) + "?text=" + msg;
     }
+    return "tg://user?id=" + TG_ID;
+  }
+  function talkTelegram(text) {
+    if (text && !(window.FRPLAB_CFG && window.FRPLAB_CFG.telegram_username)) {
+      copyText(text);
+      toast("متن کپی شد، توی چت باز پیست کن و بفرست");
+    }
+    setTimeout(() => { window.location.href = tgLink(text); }, 200);
   }
   window.FRPLAB = { TG_ID, faNum, money, esc, toast, copyText, talkTelegram };
 
